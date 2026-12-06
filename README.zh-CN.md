@@ -6,6 +6,12 @@
 
 ![未连接飞控时的 E1 MINI 遥控台，双摇杆归位，飞行操作按钮禁用](docs/remote.png)
 
+## 原始文档与固件源码
+
+本项目的硬件清单依据琛光科技发布的 E1 MINI 资料整理。组装指南见琛光官方文档，原理图和原始物料清单见立创开源硬件平台的项目页，底板元件位号可在 V1.3Y 元件位置图中核对。[E1 MINI 官方文档](https://docs.cherglowtech.com/e-series/e1-mini/) · [原理图与物料清单](https://oshwhub.com/songge8/project_qqqyfdkm) · [V1.3Y 元件位置图](https://pcbbom.cherglowtech.com/pcb/E1MiniV1.3Y)
+
+原始飞控固件来自**琛光 CHERGLOW CF-Drone** 项目。本项目的网页遥控台基于其 Web RC 客户端改编，mDNS 补丁以该仓库的 `83ebe61` 提交为基准。[原始固件代码仓库](https://github.com/songge8/CF-Drone) · [补丁对应的上游提交](https://github.com/songge8/CF-Drone/commit/83ebe613ae0f893162de7545257fb6330693d8c0)
+
 ## 连接飞控
 
 首次检查时，先拆下桨叶，保持电机上锁。本遥控台使用 **E1 MINI 20261115 原厂固件**提供的 WebSocket 协议。
@@ -35,6 +41,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 
 [镜像工具](tools/build_web_image.py)可以将网页嵌入指定版本的原厂固件。[mDNS 补丁](firmware/cf-drone-83ebe61-mdns.patch)面向另一个使用 HTTP 遥控协议的 CF-Drone 源码版本。两条构建路径的适用条件见[固件指南](firmware/README.md)。
 
-## 来源与许可
+## 许可
 
-E1 MINI 飞控固件源自**琛光 CHERGLOW CF-Drone** 项目，遥控页面基于其 Web RC 客户端改编。InfronAI 原创部分沿用仓库的 MIT 许可证，CF-Drone 衍生部分保留琛光的许可及附加条款。[上游硬件项目](https://oshwhub.com/songge8/project_qqqyfdkm) · [MIT 许可证](LICENSE) · [CF-Drone 许可全文](LICENSES/CF-Drone.txt)
+InfronAI 原创部分沿用仓库的 MIT 许可证，CF-Drone 衍生部分保留琛光的许可及附加条款。[MIT 许可证](LICENSE) · [CF-Drone 许可全文](LICENSES/CF-Drone.txt)

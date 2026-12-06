@@ -6,6 +6,12 @@ A browser and iPhone remote for the **Cherglow E1 MINI** quadcopter. Both client
 
 ![E1 MINI control panel, disconnected, with both sticks at rest and the flight buttons disabled](docs/remote.png)
 
+## Original documentation and firmware
+
+The hardware list draws on Cherglow’s E1 MINI documentation. Cherglow publishes the assembly guide on its documentation site, the schematics and parts list on OSHWHub, and the component locations in its V1.3Y board drawing. [E1 MINI guide](https://docs.cherglowtech.com/e-series/e1-mini/) · [Schematics and parts list](https://oshwhub.com/songge8/project_qqqyfdkm) · [V1.3Y component locations](https://pcbbom.cherglowtech.com/pcb/E1MiniV1.3Y)
+
+The original flight firmware comes from **CHERGLOW CF-Drone**. This project adapts its Web RC client, and the mDNS patch targets upstream commit `83ebe61`. [Original firmware repository](https://github.com/songge8/CF-Drone) · [Patch base commit](https://github.com/songge8/CF-Drone/commit/83ebe613ae0f893162de7545257fb6330693d8c0)
+
 ## Connect to an E1 MINI
 
 Start with the propellers removed and the motors disarmed. The remote expects the WebSocket protocol used by the **20261115 E1 MINI factory firmware**.
@@ -35,6 +41,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 
 [tools/build_web_image.py](tools/build_web_image.py) embeds the page in the pinned factory image. The [mDNS patch](firmware/cf-drone-83ebe61-mdns.patch) targets a separate CF-Drone source revision with an HTTP control protocol. Use the [firmware guide](firmware/README.md) to choose the matching build.
 
-## Credits and licenses
+## Licenses
 
-The E1 MINI flight firmware comes from the **CHERGLOW CF-Drone** project. The web panel adapts its Web RC client. InfronAI’s original project files carry the repository’s MIT license. The CF-Drone-derived material retains Cherglow’s license and additional terms. [Upstream hardware project](https://oshwhub.com/songge8/project_qqqyfdkm) · [MIT license](LICENSE) · [CF-Drone terms](LICENSES/CF-Drone.txt)
+InfronAI’s original project files carry the repository’s MIT license. The CF-Drone-derived material retains Cherglow’s license and additional terms. [MIT license](LICENSE) · [CF-Drone terms](LICENSES/CF-Drone.txt)
