@@ -1,0 +1,23 @@
+name: E1Remote
+options:
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  E1Remote:
+    type: application
+    platform: iOS
+    sources:
+      - E1Remote
+      - path: ../web/index.html
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.E1Remote
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CURRENT_PROJECT_VERSION: 3
+        MARKETING_VERSION: "1.0"
+        INFOPLIST_FILE: E1Remote/Info.plist
+        SWIFT_VERSION: "5.0"

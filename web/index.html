@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>琛光无人机遥控器 · E1 MINI</title>
+<style>
+:root{color-scheme:dark;--bg:#101719;--panel:#182225;--line:#364448;--text:#f3f5ec;--muted:#acbab6;--mint:#9aebc5;--amber:#ffd486;--red:#ffaaa3;font:15px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{color:inherit;background:#263236;border:1px solid #526266;border-radius:10px;min-height:44px;font-weight:650;cursor:pointer;touch-action:manipulation}button:active{filter:brightness(1.2)}button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.container{max-width:1220px;min-height:100svh;margin:auto;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
+header,.identity,.link,.panel-head,.axes,.drawer-head,form,footer{display:flex;align-items:center}header,.panel-head,.drawer-head,footer{justify-content:space-between}header{gap:10px}.identity{gap:12px}.brand{font-size:18px;letter-spacing:.07em;font-weight:800;color:var(--mint)}h1,h2,p{margin:0}h1{font-size:17px;font-weight:600;border-left:1px solid var(--line);padding-left:12px}h2{font-size:16px;font-weight:650}.link{gap:7px;font-size:13px}.status-dot{width:9px;height:9px;border-radius:100%;background:var(--amber)}.connected{background:var(--mint)}.disconnected{background:var(--red)}
+.telemetry{display:grid;grid-template-columns:repeat(3,minmax(0,1.15fr)) repeat(2,minmax(0,.8fr));background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}.metric{display:grid;align-content:center;padding:9px 16px;min-width:0;gap:3px}.metric+.metric{border-left:1px solid var(--line)}.label,.axes,.side,footer{font-size:12px;color:var(--muted)}.metric b,.axes b{font-variant-numeric:tabular-nums}.metric b{font-size:20px;line-height:1.25}.metric.minor b{font-size:16px}.metric[data-live="armed"] b{color:var(--amber)}
+.deck{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(152px,.54fr) minmax(0,1fr);gap:12px}.stick-panel,.actions,.drawer{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}.stick-panel{display:flex;flex-direction:column;gap:8px;min-width:0}.side{color:var(--mint);font-weight:650}.joystick-container{flex:1;min-height:0;display:grid;place-items:center}.joystick-wrapper{display:grid;place-items:center;max-width:100%}.joystick{width:100%;height:100%;border-radius:50%;position:relative;touch-action:none;user-select:none;background:radial-gradient(circle,transparent 33%,#36474a 33.5%,transparent 34.5%,transparent 65%,#36474a 65.5%,transparent 66.5%),linear-gradient(90deg,transparent 49.6%,#445558 50%,transparent 50.4%),linear-gradient(transparent 49.6%,#445558 50%,transparent 50.4%),#101a1c;border:1px solid #546668}.joystick.active{border-color:var(--mint)}.joystick-hint{position:absolute;color:#c8d7d1;font-weight:550;font-size:clamp(11px,1.5vw,14px);pointer-events:none}.top,.bottom{left:50%;transform:translateX(-50%)}.top{top:6%}.bottom{bottom:6%}.left,.right{top:50%;transform:translateY(-50%)}.left{left:5%}.right{right:5%}.joystick-knob{position:absolute;left:50%;top:50%;width:22%;height:22%;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #d5f8e7;background:radial-gradient(circle at 38% 32%,#bedaca,#85a59b);box-shadow:0 3px 9px #0007}.axes{gap:15px;justify-content:center}.axes b{color:var(--text)}
+.actions{display:flex;flex-direction:column;align-self:center;gap:9px}.actions button{width:100%;padding:8px 6px}.actions .stop{background:#582b2c;border-color:#c66b64;color:#ffe8e2}.arm{background:#283e35;border-color:#6c9c86;position:relative;overflow:hidden;touch-action:none;user-select:none}.arm.holding{background:linear-gradient(90deg,#507c65 50%,#283e35 50%);background-size:200% 100%;animation:hold 1s linear forwards}@keyframes hold{from{background-position:100% 0}to{background-position:0 0}}.rule{height:1px;background:var(--line);margin:2px 0}.drawer{display:flex;flex-direction:column;gap:10px}.drawer[hidden]{display:none}.drawer-head button{padding:4px 12px}.console-output{height:clamp(100px,22vh,210px);overflow:auto;overscroll-behavior:contain;background:#101719;padding:10px;border-radius:8px;font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.console-output:empty::before{content:"等待飞控日志…";color:var(--muted)}form{gap:8px}input{flex:1;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}form button{padding:0 18px}footer a{color:var(--muted)}
+@media(min-width:601px){.deck{min-height:245px}.joystick-container{height:clamp(145px,48svh,365px);flex:none;margin:auto 0}.container{justify-content:center}.deck{flex:0}.actions{gap:8px}header{margin-top:auto}footer{margin-bottom:auto}}
+@media(min-width:601px) and (max-height:490px){.container{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom));gap:5px}.telemetry .metric{padding:3px 10px;display:flex;gap:8px;align-items:center;justify-content:center}.metric b,.metric.minor b{font-size:14px}.deck{min-height:0;gap:8px}.stick-panel,.actions{padding:7px 10px}.stick-panel,.actions{gap:3px}.joystick-container{height:clamp(116px,calc(100svh - 148px),260px)}.actions button{min-height:44px;padding:3px}.actions{align-self:stretch;justify-content:center}.rule{margin:0}.actions h2{display:none}footer{font-size:10px}}
+@media(max-width:600px){.container{padding:14px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:10px}.telemetry{grid-template-columns:repeat(6,1fr)}.metric{grid-column:span 2;padding:9px}.metric.minor{grid-column:span 3;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px}.metric:nth-child(4){border-left:0}.deck{grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:9px}.stick-panel{padding:9px 5px;gap:8px}.panel-head{justify-content:center;gap:6px}.panel-head h2{font-size:14px}.side{font-size:11px}.joystick-container{height:min(41vw,235px);flex:none}.axes{gap:6px;font-size:11px}.actions{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(6,1fr);padding:10px;gap:9px}.actions h2,.rule{display:none}.actions button{grid-column:span 2}.actions button:nth-last-child(-n+2){grid-column:span 3}footer{margin-top:auto}}
+[hidden]{display:none!important}.station-tabs,.refresh,.attitude{display:flex;align-items:center;gap:9px}.station-tabs{border-bottom:1px solid var(--line);padding-bottom:8px}.station-tabs button,.refresh button{padding:0 15px}.station-tabs [aria-pressed=true]{border-color:var(--mint);color:var(--mint)}.station-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.instrument{border:1px solid var(--line);background:#121c1e;border-radius:10px;padding:12px}.instrument h2{font-size:14px;margin-bottom:8px}.instrument dl{flex:1;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;margin:0;font-size:14px}.instrument dt,small{color:var(--muted)}.instrument dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.attitude canvas{width:45%;height:auto}.refresh{justify-content:space-between;margin-top:9px}#terminal form{margin-top:9px}#leave{font-size:12px}button[aria-pressed=true]{background:#284237}@media(max-width:600px){.station-grid{grid-template-columns:1fr}}
+</style></head><body><main class="container">
+<header><div class="identity"><span class="brand">E1 MINI</span><h1>飞行遥控台</h1></div><div class="link" role="status"><span class="status-dot" id="status-dot"></span><span id="connection-text">正在连接</span><button id="reconnect" hidden>重新连接</button></div></header>
+<section class="telemetry" aria-label="飞控状态">
+<div class="metric" id="armed-status-item"><span class="label">电机状态</span><b id="armed-status">待同步</b></div>
+<div class="metric"><span class="label">电池电压</span><b id="battery">—</b></div>
+<div class="metric"><span class="label">飞行模式</span><b id="flight-mode">—</b></div>
+<div class="metric minor"><span class="label">延迟</span><b id="latency">—</b></div>
+<div class="metric minor"><span class="label">丢包率</span><b id="packet-loss">—</b></div></section>
+<div class="deck">
+<section class="stick-panel"><div class="panel-head"><h2>动力</h2><span class="side">左杆</span></div><div class="joystick-container"><div class="joystick-wrapper"><div class="joystick" id="joystick-left" aria-label="左杆动力"><span class="joystick-hint top">加油门</span><span class="joystick-hint bottom">减油门</span><span class="joystick-hint left">左转</span><span class="joystick-hint right">右转</span><div class="joystick-knob" id="knob-left"></div></div></div></div><div class="axes"><span>油门 <b id="left-y">0</b>%</span><span>偏航 <b id="left-x">0</b></span></div></section>
+<section class="actions" aria-label="飞行操作"><h2>飞行操作</h2><button class="arm" id="btn-0" disabled>长按 1 秒解锁</button><button id="btn-1" disabled>上锁</button><button class="stop" id="btn-2" disabled>紧急停止</button><div class="rule"></div><button id="btn-3" disabled>切换模式</button><button aria-controls="console-panel" aria-expanded="false" id="btn-4">地面站</button></section>
+<section class="stick-panel"><div class="panel-head"><h2>方向</h2><span class="side">右杆</span></div><div class="joystick-container"><div class="joystick-wrapper"><div class="joystick" id="joystick-right" aria-label="右杆方向"><span class="joystick-hint top">前进</span><span class="joystick-hint bottom">后退</span><span class="joystick-hint left">左移</span><span class="joystick-hint right">右移</span><div class="joystick-knob" id="knob-right"></div></div></div></div><div class="axes"><span>横滚 <b id="right-x">0</b></span><span>俯仰 <b id="right-y">0</b></span></div></section>
+</div>
+<section class="drawer" id="console-panel" hidden><div class="drawer-head"><h2>地面站</h2><button id="close-console">收起</button></div>
+<div class="station-tabs" role="group" aria-label="地面站视图"><button id="view-instruments" aria-pressed="true">仪表盘</button><button id="view-terminal" aria-pressed="false">命令终端</button></div>
+<div id="instruments"><div class="station-grid"><section class="instrument"><h2>机体姿态</h2><div class="attitude"><canvas width="256" height="120" id="horizon" aria-hidden="true"></canvas><dl><dt>横滚</dt><dd id="roll-angle">—</dd><dt>俯仰</dt><dd id="pitch-angle">—</dd><dt>相对偏航</dt><dd id="yaw-angle">—</dd></dl></div></section>
+<section class="instrument"><h2>飞控诊断</h2><dl><dt>IMU</dt><dd id="imu-name">—</dd><dt>飞行阶段</dt><dd id="phase">—</dd><dt>控制来源</dt><dd id="input-source">—</dd><dt>解锁限制</dt><dd id="inhibit">—</dd></dl></section></div><div class="refresh"><small id="station-stamp">等待读取飞控</small><button id="refresh-station" disabled>读取仪表</button></div></div><div id="terminal" hidden><div id="console-output" class="console-output" tabindex="0" aria-label="飞控日志"></div><form id="command-form"><input id="console-input" aria-label="飞控命令" placeholder="输入命令，例如 imu" autocomplete="off" spellcheck="false"><button id="send-command" disabled>发送</button></form></div></section>
+<footer><span>CF-Drone © 琛光科技</span><button id="leave" hidden>返回连接页</button><a href="http://www.cherglowtech.com" target="_blank" rel="noopener">琛光开源无人机</a></footer>
+</main>
+<script>
+let lastAnimationTime = 0;
+let connectionOk = false;
+let packetStats = { sent: 0, lost: 0 };
+let latencyHistory = new Array(10).fill(0);
+let latencyIndex = 0;
+const SEND_INTERVAL = 50;
+const FORCE_SEND_INTERVAL = 200;
+
+const touches = new Map();
+let leftStick  = {x:0, y:0, rawX:0, rawY:-100};
+let rightStick = {x:0, y:0, rawX:0, rawY:0};
+
+let lastSentValues = { throttle:0, roll:0, pitch:0, yaw:0 };
+let lastForceSentTime = 0;
+let currentValues  = { throttle:0, roll:0, pitch:0, yaw:0 };
+const MIN_CHANGE_THRESHOLD = 0.5;
+
+const DEADZONE = 3;
+const EXPO    = 40;
+let ws = null;
+let wsReady = false;
+let wsSentTime = 0;
+let _wsRetryDelay = 1000;
+
+let currentFlightMode = 1;
+let availableModeMask = 0b000011;
+
+
+const AUTO_BEST_ORDER = [3, 2, 1];
+let autoModeApplied = false;
+let autoModeTries   = 0;
+let autoModeLastTry = 0;
+const AUTO_MODE_MAX_TRIES = 5;
+const AUTO_MODE_RETRY_MS  = 400;
+
+const MODE_ORDER = [1, 0, 2, 3];
+const MODE_BITS  = {1:6, 0:7, 2:8, 3:9};
+
+let buttonStates     = new Array(16).fill(false);
+let lastButtonStates = new Array(16).fill(false);
+
+let consoleLastTotal    = 0;
+let consolePanelOpen = false;
+
+
+function sizeJoysticks() {
+  document.querySelectorAll('.joystick-wrapper').forEach(wrapper => {
+    const el = wrapper.querySelector('.joystick');
+    if (!el) return;
+
+
+    const container = wrapper.parentElement;
+    const availW = container.clientWidth, availH = container.clientHeight;
+    if (availW <= 0 || availH <= 0) return;
+    const cs = getComputedStyle(wrapper);
+    const framePad = ((parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.borderLeftWidth) || 0)) * 2;
+    const size = Math.floor(Math.min(availW, availH)) - framePad;
+    if (size > 0) {
+      el.style.width = size + 'px'; el.style.height = size + 'px';
+      wrapper.style.width  = (size + framePad) + 'px';
+      wrapper.style.height = (size + framePad) + 'px';
+    }
+  });
+
+
+
+
+  if (!Array.from(touches.values()).includes('left')) resetLeftStick(leftStick.rawY);
+}
+const joystickResizeObserver = (typeof ResizeObserver !== 'undefined') ? new ResizeObserver(sizeJoysticks) : null;
+
+
+function init() {
+  initButtons();
+  initNetwork();
+  initPointerEvents();
+  if (joystickResizeObserver) {
+
+
+    document.querySelectorAll('.joystick-container').forEach(c => joystickResizeObserver.observe(c));
+  } else {
+    sizeJoysticks();
+    window.addEventListener('resize', sizeJoysticks);
+    window.addEventListener('orientationchange', () => setTimeout(sizeJoysticks, 100));
+  }
+  requestAnimationFrame(animationLoop);
+  requestAnimationFrame(initKnobPositions);
+}
+
+function initKnobPositions() {
+
+  const joystick = document.getElementById('joystick-left');
+  const knob     = document.getElementById('knob-left');
+  const rect     = joystick.getBoundingClientRect();
+  if (rect.width === 0) { requestAnimationFrame(initKnobPositions); return; }
+  const dy = -leftStick.rawY / 100 * (rect.width - knob.offsetWidth) / 2;
+  knob.style.transform = `translate(calc(-50% + 0px), calc(-50% + ${dy}px))`;
+}
+
+let cancelArm = () => {};
+function initButtons() {
+  const arm = document.getElementById('btn-0');
+  let timer, owner;
+  cancelArm = () => {
+    clearTimeout(timer); owner = null; arm.classList.remove('holding');
+  };
+  function begin(id) {
+    if (owner != null || arm.disabled || !connectionOk) return;
+    owner = id;
+    arm.classList.add('holding');
+    timer = setTimeout(() => {
+      if (connectionOk && !arm.disabled && !document.hidden) handleButton(0);
+      arm.classList.remove('holding');
+    }, 1000);
+  }
+  arm.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    e.preventDefault(); arm.setPointerCapture(e.pointerId); begin(e.pointerId);
+  });
+  arm.addEventListener('pointermove', e => {
+    if (owner !== e.pointerId) return;
+    const r = arm.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cancelArm();
+  });
+  for (const event of ['pointerup','pointercancel','lostpointercapture','blur']) arm.addEventListener(event, cancelArm);
+  arm.addEventListener('keydown', e => {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) begin('keyboard'); }
+  });
+  arm.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') cancelArm(); });
+  window.addEventListener('blur', cancelArm);
+  document.addEventListener('visibilitychange', cancelArm);
+  for (const idx of [1,2,3,4]) {
+    const btn = document.getElementById('btn-' + idx);
+    if (idx === 2) {
+      btn.addEventListener('pointerdown', e => { if (e.button === 0) { e.preventDefault(); handleButton(idx); } });
+      btn.addEventListener('click', e => { if (e.detail === 0) handleButton(idx); });
+    } else btn.addEventListener('click', () => handleButton(idx));
+  }
+  document.getElementById('close-console').onclick = toggleConsole;
+  document.getElementById('command-form').onsubmit = e => { e.preventDefault(); sendConsoleCmd(); };
+  document.getElementById('refresh-station').onclick = refreshStation;
+  for (const view of ['instruments','terminal']) {
+    document.getElementById('view-' + view).onclick = () => {
+      for (const id of ['instruments','terminal']) {
+        document.getElementById(id).hidden = view !== id;
+        document.getElementById('view-' + id).setAttribute('aria-pressed',String(view === id));
+      }
+    };
+  }
+  drawHorizon();
+  document.getElementById('reconnect').onclick = () => {
+    yieldedControl = false;
+    document.getElementById('reconnect').hidden = true;
+    connect();
+  };
+  const exit = window.webkit?.messageHandlers?.leaveRemote;
+  if (exit) {
+    const leave = document.getElementById('leave');
+    leave.hidden = false;
+    leave.onclick = () => exit.postMessage('exit');
+  }
+}
+function initNetwork() {
+  updateConnectionStatus(false);
+  connect();
+
+  setInterval(() => {
+    if (!connectionOk) return;
+    const lr = packetStats.sent > 0 ? (packetStats.lost/packetStats.sent*100).toFixed(1) : '0.0';
+    document.getElementById('packet-loss').textContent = lr + '%';
+  }, 2000);
+}
+
+function initPointerEvents() {
+  [{ id:'joystick-left', side:'left' }, { id:'joystick-right', side:'right' }].forEach(js => {
+    const el = document.getElementById(js.id);
+    el.addEventListener('pointerdown', e => { if (!connectionOk || e.button !== 0 || [...touches.values()].includes(js.side)) return; e.preventDefault(); handlePointerStart(e, js.side); el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => { e.preventDefault(); handlePointerMove(e, js.side); });
+    el.addEventListener('pointerup',   e => { e.preventDefault(); handlePointerEnd(e, js.side); });
+    el.addEventListener('pointercancel', e => { e.preventDefault(); handlePointerEnd(e, js.side); });
+    el.addEventListener('touchstart', e => e.preventDefault());
+    el.addEventListener('touchmove',  e => e.preventDefault());
+  });
+}
+
+
+function animationLoop(timestamp) {
+  if (timestamp - lastAnimationTime >= SEND_INTERVAL) {
+    processJoystickInput();
+    checkAndSendChanges();
+    updateDisplayAll();
+    lastAnimationTime = timestamp;
+  }
+  requestAnimationFrame(animationLoop);
+}
+
+function applyCurve(value) {
+  const absVal = Math.abs(value);
+  const expoFactor = EXPO / 100;
+  let curved = absVal * (1 - expoFactor) + Math.pow(absVal, 3) * expoFactor;
+  return curved * (value >= 0 ? 1 : -1);
+}
+
+
+function processJoystickInput() {
+
+
+
+  currentValues.throttle = leftStick.rawY;
+  currentValues.yaw   = applyCurve(leftStick.rawX  / 100) * 100;
+  currentValues.pitch = applyCurve(rightStick.rawY / 100) * 100;
+  currentValues.roll  = applyCurve(rightStick.rawX / 100) * 100;
+  leftStick.x  = currentValues.yaw;
+  leftStick.y  = leftStick.rawY;
+  rightStick.x = currentValues.roll;
+  rightStick.y = currentValues.pitch;
+}
+
+function hasSignificantChange(nv) {
+  return Math.abs(nv.throttle - lastSentValues.throttle) > MIN_CHANGE_THRESHOLD ||
+         Math.abs(nv.roll     - lastSentValues.roll)     > MIN_CHANGE_THRESHOLD ||
+         Math.abs(nv.pitch    - lastSentValues.pitch)    > MIN_CHANGE_THRESHOLD ||
+         Math.abs(nv.yaw      - lastSentValues.yaw)      > MIN_CHANGE_THRESHOLD;
+}
+
+function checkAndSendChanges() {
+  const now = performance.now();
+
+  if (hasSignificantChange(currentValues) || (now - lastForceSentTime >= FORCE_SEND_INTERVAL)) {
+    sendJoystickData();
+    lastForceSentTime = now;
+  }
+  for (let i = 0; i < buttonStates.length; i++) {
+    if (buttonStates[i] !== lastButtonStates[i]) {
+      sendButtonData(i, buttonStates[i]);
+      lastButtonStates[i] = buttonStates[i];
+    }
+  }
+}
+
+
+function sendJoystickData() {
+  sendWS({ t:1, th:Math.round(currentValues.throttle), r:Math.round(currentValues.roll),
+           p:Math.round(currentValues.pitch), y:Math.round(currentValues.yaw) });
+  lastSentValues = {...currentValues};
+  packetStats.sent++;
+}
+
+function sendButtonData(buttonIndex, state) {
+  sendWS({ t:2, b:buttonIndex, s:state ? 1 : 0 });
+}
+
+
+function updateDisplayAll() {
+
+
+  const isAltMode = (currentFlightMode === 2 || currentFlightMode === 3);
+  document.getElementById('left-y').textContent = isAltMode
+    ? Math.round(leftStick.rawY)
+    : Math.round((currentValues.throttle + 100) / 2);
+  document.getElementById('left-x').textContent  = Math.round(leftStick.x);
+  document.getElementById('right-x').textContent = Math.round(rightStick.x);
+  document.getElementById('right-y').textContent = Math.round(rightStick.y);
+}
+
+
+function handlePointerStart(e, side) {
+  touches.set(e.pointerId, side);
+  document.getElementById(`joystick-${side}`).classList.add('active');
+  updateJoystickPosition(side, e.clientX, e.clientY);
+}
+
+function handlePointerMove(e, side) {
+  if (touches.get(e.pointerId) === side) updateJoystickPosition(side, e.clientX, e.clientY);
+}
+
+function handlePointerEnd(e, side) {
+  if (touches.get(e.pointerId) !== side) return;
+  touches.delete(e.pointerId);
+  const knob     = document.getElementById(`knob-${side}`);
+  const joystick = document.getElementById(`joystick-${side}`);
+  joystick.classList.remove('active');
+
+  const isAltMode = (side === 'left') && (currentFlightMode === 2 || currentFlightMode === 3);
+  const targetRawY = isAltMode ? 0 : (side === 'left' ? -100 : 0);
+  const targetDy = -targetRawY / 100 * (joystick.clientWidth - knob.offsetWidth) / 2;
+  knob.style.transition = 'transform 0.2s ease-out';
+  knob.style.transform  = `translate(calc(-50% + 0px), calc(-50% + ${targetDy}px))`;
+  setTimeout(() => { knob.style.transition = ''; }, 200);
+  if (side === 'left')  leftStick  = {x:0, y:0, rawX:0, rawY: targetRawY};
+  else                  rightStick = {x:0, y:0, rawX:0, rawY:0};
+  processJoystickInput();
+  sendJoystickData();
+}
+
+function updateJoystickPosition(side, clientX, clientY) {
+  const joystick = document.getElementById(`joystick-${side}`);
+  const knob     = document.getElementById(`knob-${side}`);
+  const rect     = joystick.getBoundingClientRect();
+  const cx = rect.width / 2, cy = rect.height / 2;
+  const radius = cx - 10;
+  let dx = (clientX - rect.left) - cx;
+  let dy = (clientY - rect.top)  - cy;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+  if (dist > radius) { dx = dx/dist*radius; dy = dy/dist*radius; }
+  const visualRatio = (joystick.clientWidth - knob.offsetWidth) / (2 * radius);
+  knob.style.transform = `translate(calc(-50% + ${dx * visualRatio}px), calc(-50% + ${dy * visualRatio}px))`;
+  if (side === 'left')  { leftStick.rawX  =  dx/radius*100; leftStick.rawY  = -dy/radius*100; }
+  else                  { rightStick.rawX =  dx/radius*100; rightStick.rawY = -dy/radius*100; }
+}
+
+
+let yieldedControl = false;
+function connect() {
+  if (yieldedControl) return;
+  if (ws && ws.readyState !== WebSocket.CLOSED) { ws.onclose = null; ws.close(); }
+  autoModeApplied = false;
+  autoModeTries = 0; autoModeLastTry = 0;
+  ws = new WebSocket('ws://' + new URL(document.baseURI).hostname + ':81');
+  ws.onopen = () => {
+    wsReady = true;
+    _wsRetryDelay = 1000;
+    updateConnectionStatus(true);
+    if (consolePanelOpen) {
+      sendWS({t:7, en:1, since:consoleLastTotal});
+      scheduleStationRead();
+    }
+  };
+  ws.onclose = () => {
+    wsReady = false;
+    updateConnectionStatus(false);
+    if (yieldedControl) {
+      document.getElementById('connection-text').textContent = '其他遥控已接管';
+      document.getElementById('reconnect').hidden = false;
+      return;
+    }
+    setTimeout(connect, _wsRetryDelay);
+    _wsRetryDelay = Math.min(_wsRetryDelay * 2, 16000);
+  };
+  ws.onerror = () => { ws.close(); };
+  ws.onmessage = (e) => {
+    if (wsSentTime > 0) { updateLatency(performance.now() - wsSentTime); wsSentTime = 0; }
+    try { handleWSMessage(JSON.parse(e.data)); } catch(err) { console.warn('WS JSON 解析失败:', e.data); }
+  };
+}
+
+function handleWSMessage(resp) {
+  if (typeof resp.warn === 'string' && resp.warn.includes('已被其他遥控接管')) yieldedControl = true;
+  const names = ['特技','自稳','定高','定点','自动降落'];
+
+  if (resp.lines !== undefined) {
+    if (typeof resp.next === 'number') consoleLastTotal = resp.next;
+    if (consolePanelOpen && resp.lines.length > 0) {
+      const out = document.getElementById('console-output');
+      const frag = document.createDocumentFragment();
+      resp.lines.forEach(l => { updateInstrument(l); const d = document.createElement('div'); d.textContent = l; frag.appendChild(d); });
+      out.appendChild(frag);
+      out.scrollTop = out.scrollHeight;
+      while (out.children.length > 200) out.removeChild(out.firstChild);
+    }
+    return;
+  }
+  if (resp.v !== undefined) {
+    document.getElementById('battery').textContent = (resp.v > 0.5) ? resp.v.toFixed(2) + 'V' : '-';
+    return;
+  }
+
+
+  if (resp.rt === undefined && resp.warn !== undefined) {
+    showToast((resp.lvl >= 2 ? '⛔ ' : resp.lvl === 1 ? '⚠️ ' : 'ℹ️ ') + resp.warn, resp.lvl);
+    return;
+  }
+  if (resp.avail !== undefined) {
+    availableModeMask = resp.avail;
+
+
+
+    if (!autoModeApplied) {
+      const cur  = (resp.m !== undefined) ? resp.m : currentFlightMode;
+      const best = AUTO_BEST_ORDER.find(m => (availableModeMask >> m) & 1);
+      const now  = performance.now();
+      if (best === undefined || best === cur || autoModeTries >= AUTO_MODE_MAX_TRIES) {
+        autoModeApplied = true;
+      } else if (now - autoModeLastTry >= AUTO_MODE_RETRY_MS) {
+        autoModeTries++; autoModeLastTry = now;
+        const bit = MODE_BITS[best];
+        sendButtonData(bit, 1); setTimeout(() => sendButtonData(bit, 0), 100);
+      }
+    }
+  }
+  if (resp.m !== undefined) {
+    if (resp.m !== currentFlightMode) {
+      if (!resp.warn) showToast('✅ 已切换：' + (names[resp.m] || '未知'));
+      const leftTouched = [...touches.values()].includes('left');
+      if (!leftTouched) resetLeftStick((resp.m === 2 || resp.m === 3) ? 0 : -100);
+    }
+    currentFlightMode = resp.m;
+    document.getElementById('flight-mode').textContent = names[resp.m] || '未知';
+  }
+  if (resp.arm !== undefined) {
+    const el   = document.getElementById('armed-status');
+    const item = document.getElementById('armed-status-item');
+    el.textContent = resp.arm ? '已解锁' : '已上锁';
+    item.dataset.live = resp.arm ? 'armed' : 'locked';
+    document.getElementById('btn-0').disabled = !connectionOk || !!resp.arm;
+  }
+  if (resp.rt === 2 && resp.bs === 0) {
+    if (!resp.warn) {
+      if (resp.bi === 0)      showToast(resp.arm ? '✅ 已解锁' : '❌ 解锁失败');
+      else if (resp.bi === 1) showToast(resp.arm ? '⚠️ 上锁失败' : '🔒 已上锁');
+      else if (resp.bi === 2) showToast('🛑 电机已停止');
+    }
+    if (resp.warn) showToast('⚠️ ' + resp.warn);
+  }
+  if (resp.rt === 4 && resp.warn) showToast('⚠️ ' + resp.warn);
+}
+
+function sendWS(data) {
+  if (!ws || ws.readyState !== WebSocket.OPEN) { packetStats.lost++; return; }
+  data.ts = Math.round(performance.now());
+  if (data.t === 1) wsSentTime = performance.now();
+  ws.send(JSON.stringify(data));
+}
+
+
+function updateLatency(latency) {
+  latencyHistory[latencyIndex] = latency;
+  latencyIndex = (latencyIndex + 1) % latencyHistory.length;
+  const avg = latencyHistory.reduce((a,b)=>a+b) / latencyHistory.length;
+  document.getElementById('latency').textContent = Math.round(avg) + 'ms';
+
+}
+
+
+function updateConnectionStatus(connected) {
+  connectionOk = connected;
+  const dot  = document.getElementById('status-dot');
+  const text = document.getElementById('connection-text');
+  dot.className = 'status-dot ' + (connected ? 'connected' : 'disconnected');
+  text.textContent = connected ? '已连接' : '未连接';
+  for (const id of ['btn-1','btn-2','btn-3','send-command','refresh-station']) document.getElementById(id).disabled = !connected;
+  if (!connected) {
+    cancelArm();
+    clearInstruments();
+    document.getElementById('btn-0').disabled = true;
+    document.getElementById('armed-status').textContent = '待同步';
+    delete document.getElementById('armed-status-item').dataset.live;
+    for (const id of ['flight-mode','battery','latency','packet-loss']) document.getElementById(id).textContent = '—';
+    for (const [pointerId, side] of Array.from(touches)) handlePointerEnd({pointerId}, side);
+  }
+}
+
+function resetLeftStick(targetRawY) {
+  const knob     = document.getElementById('knob-left');
+  const joystick = document.getElementById('joystick-left');
+  const rect     = joystick.getBoundingClientRect();
+  if (rect.width === 0) return;
+  const dy = -targetRawY / 100 * (joystick.clientWidth - knob.offsetWidth) / 2;
+  knob.style.transition = 'transform 0.3s ease-out';
+  knob.style.transform  = `translate(calc(-50% + 0px), calc(-50% + ${dy}px))`;
+  setTimeout(() => { knob.style.transition = ''; }, 300);
+  leftStick = {x:0, y:0, rawX:0, rawY: targetRawY};
+  processJoystickInput();
+  sendJoystickData();
+}
+
+function handleButton(idx) {
+  if (idx === 4) { toggleConsole(); return; }
+  if (idx === 3) {
+
+
+    autoModeApplied = true;
+    const available = MODE_ORDER.filter(m => (availableModeMask >> m) & 1);
+    if (available.length === 0) return;
+    const curIdx  = available.indexOf(currentFlightMode);
+    const nextMode = available[(curIdx + 1) % available.length];
+    const nextBit  = MODE_BITS[nextMode] !== undefined ? MODE_BITS[nextMode] : 6;
+    sendButtonData(nextBit, 1);
+    setTimeout(() => sendButtonData(nextBit, 0), 100);
+    if (navigator.vibrate) navigator.vibrate(30);
+    return;
+  }
+
+
+  if (idx === 0 || idx === 1 || idx === 2) {
+    if (idx === 0)      showToast('🔓 解锁中...');
+    else if (idx === 1) showToast('🔒 上锁中...');
+    else if (idx === 2) showToast('🛑 急停指令发送中...');
+    sendButtonData(idx, 1);
+    setTimeout(() => sendButtonData(idx, 0), 100);
+    if (navigator.vibrate) navigator.vibrate(30);
+  }
+}
+
+
+const TOAST_DURATION = { 0: 2000, 1: 4000, 2: 6000 };
+
+function showToast(msg, level = 0) {
+  let box = document.getElementById('toast-box');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'toast-box'; box.setAttribute('role','status');
+    box.style.cssText = 'position:fixed;top:12%;left:50%;transform:translateX(-50%);z-index:9999;' +
+      'display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;max-width:80vw;';
+    document.body.appendChild(box);
+  }
+  const item = document.createElement('div');
+  const bg = level >= 2 ? 'rgba(180,0,0,.9)' : level === 1 ? 'rgba(150,110,0,.9)' : 'rgba(0,0,0,.85)';
+  item.style.cssText = `background:${bg};color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;` +
+    'text-align:center;border:1px solid rgba(255,255,255,.2);opacity:1;transition:opacity .3s;';
+  item.textContent = msg;
+  box.appendChild(item);
+  const dur = TOAST_DURATION[level] ?? 2000;
+  setTimeout(() => { item.style.opacity = '0'; setTimeout(() => item.remove(), 300); }, dur);
+}
+
+
+function drawHorizon(roll, pitch) {
+  const canvas = document.getElementById('horizon'), c = canvas.getContext('2d');
+  c.clearRect(0,0,256,120);
+  c.fillStyle = '#253137'; c.fillRect(0,0,256,120);
+  if (!Number.isFinite(roll) || !Number.isFinite(pitch)) {
+    c.fillStyle = '#bcc8c4'; c.textAlign = 'center'; c.font = '18px sans-serif';
+    c.fillText('暂无姿态',128,66); return;
+  }
+  c.save(); c.translate(128,60); c.rotate(-roll*Math.PI/180);
+  c.translate(0,Math.max(-65,Math.min(65,pitch*2)));
+  c.fillStyle='#355c7b'; c.fillRect(-300,-300,600,300);
+  c.fillStyle='#73563e'; c.fillRect(-300,0,600,300);
+  c.fillStyle='#e8f1e9'; c.fillRect(-300,-1,600,2);
+  for (const y of [-40,-20,20,40]) c.fillRect(-11,y,22,1);
+  c.restore(); c.fillStyle='#ffce78'; c.fillRect(86,59,32,3); c.fillRect(138,59,32,3); c.fillRect(126,57,5,5);
+}
+
+function clearInstruments() {
+  for (const id of ['roll-angle','pitch-angle','yaw-angle','imu-name','phase','input-source','inhibit'])
+    document.getElementById(id).textContent = '—';
+  document.getElementById('station-stamp').textContent = '等待读取飞控';
+  drawHorizon();
+}
+let lastRefresh = -Infinity;
+let readSequence = 0;
+function scheduleStationRead() {
+  const session = ws;
+  setTimeout(() => {
+    if (consolePanelOpen && ws === session && !document.getElementById('instruments').hidden) refreshStation();
+  },400);
+}
+function refreshStation() {
+  if (!connectionOk || performance.now() - lastRefresh < 1500) return;
+  lastRefresh = performance.now();
+  clearInstruments();
+  document.getElementById('station-stamp').textContent = '已请求，等待飞控回传';
+  const sequence = ++readSequence;
+  const session = ws;
+  const active = () => sequence === readSequence && session === ws && connectionOk && consolePanelOpen;
+  sendWS({t:6,cmd:'ps'});
+  ['imu','status'].forEach((cmd,i) => setTimeout(() => { if (active()) sendWS({t:6,cmd}); }, (i+1)*250));
+  setTimeout(() => {
+    if (active() && ['roll-angle','imu-name','phase'].some(id => document.getElementById(id).textContent === '—')) {
+      document.getElementById('station-stamp').textContent = '部分仪表未返回，可重新读取';
+    }
+  },4500);
+}
+function updateInstrument(line) {
+  const match = /^roll:\s*([-+.\d]+)\s+pitch:\s*([-+.\d]+)\s+yaw:\s*([-+.\d]+)/i.exec(line.trim());
+  if (match) {
+    const values = match.slice(1).map(Number);
+    if (!values.every(Number.isFinite)) return;
+    ['roll-angle','pitch-angle','yaw-angle'].forEach((id,i) => document.getElementById(id).textContent = values[i].toFixed(1) + '°');
+    drawHorizon(values[0],values[1]);
+  } else {
+    const fields = [['imu-name',/^model:\s*(.+)/],['phase',/^phase\([^)]*\):\s*([A-Z_]+)/],
+      ['input-source',/^controlSource\([^)]*\):\s*(.+)/],['inhibit',/^armingDisabled\([^)]*\):\s*(.+)/]];
+    let found = false;
+    for (const [id, pattern] of fields) {
+      const result = pattern.exec(line.trim());
+      if (result) {
+        document.getElementById(id).textContent = result[1] === 'DISARMED' ? '地面上锁' : result[1];
+        found = true; break;
+      }
+    }
+    if (!found) return;
+  }
+  document.getElementById('station-stamp').textContent = '最近收到日志 ' + new Date().toLocaleTimeString('zh-CN',{hour12:false});
+}
+
+function toggleConsole() {
+  const panel = document.getElementById('console-panel');
+  const btn   = document.getElementById('btn-4');
+  const open = panel.hidden;
+  consolePanelOpen = open;
+  panel.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+  if (open) panel.scrollIntoView({block:'nearest'}); else btn.focus();
+  if (open) {
+    document.getElementById('console-output').innerHTML = '';
+    consoleLastTotal = 0;
+    sendWS({t:7, en:1, since:0});
+    scheduleStationRead();
+  } else {
+    sendWS({t:7, en:0});
+  }
+}
+
+
+function sendConsoleCmd() {
+  const input = document.getElementById('console-input');
+  const cmd = input.value.trim();
+  if (!cmd || !connectionOk) return;
+  input.value = '';
+  sendWS({t:6, cmd:cmd});
+}
+
+(function(){
+  const cmdHistory = [];
+  let historyIdx   = -1;
+  document.getElementById('console-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const v = this.value.trim();
+      if (v) { cmdHistory.unshift(v); if (cmdHistory.length > 20) cmdHistory.pop(); }
+      sendConsoleCmd();
+      historyIdx = -1;
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (historyIdx < cmdHistory.length - 1) { historyIdx++; this.value = cmdHistory[historyIdx]; }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (historyIdx > 0) { historyIdx--; this.value = cmdHistory[historyIdx]; }
+      else { historyIdx = -1; this.value = ''; }
+    }
+  });
+})();
+
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body></html>
